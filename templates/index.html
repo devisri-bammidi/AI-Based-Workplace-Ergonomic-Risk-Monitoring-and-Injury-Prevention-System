@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Posture Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <main class="page">
+    <nav class="top-nav shell">
+      <a class="brand brand-with-logo" href="{{ url_for('web.employee_dashboard') }}">
+        <img class="brand-logo" src="{{ url_for('static', filename='images/logo.jfif') }}" alt="Logo">
+        <span>AI Workplace Ergonomic Risk Monitoring</span>
+      </a>
+      <div class="nav-links">
+        {% if current_username %}
+        <span class="nav-user-chip">User: {{ current_username }}</span>
+        {% endif %}
+        <a class="active" href="{{ url_for('web.employee_dashboard') }}">Employee Dashboard</a>
+        <a href="{{ url_for('web.logout') }}">Logout</a>
+      </div>
+    </nav>
+
+    <nav class="section-nav shell" id="employeeSectionNav">
+      <a href="#intervalInfoSection" class="section-nav-link" data-tab-key="schedule">Today's Schedule Status</a>
+      <a href="#intervalGuidanceSection" class="section-nav-link" data-tab-key="guidance">Interval Guidance</a>
+      <a href="#baselineTabSection" class="section-nav-link" data-tab-key="baseline">Baseline Assessment</a>
+      <a href="#postureLogTabSection" class="section-nav-link" data-tab-key="log">Posture Duration Log</a>
+    </nav>
+
+    <section class="panel shell">
+      <h2 class="section-title">Employee Context</h2>
+      <div class="grid metric-grid">
+        <div class="metric-item"><span>Department</span><strong id="ctxDepartment">-</strong></div>
+        <div class="metric-item"><span>Current Posture</span><strong id="ctxPosture">-</strong></div>
+        <div class="metric-item"><span>Break Interval Basis</span><strong id="ctxBreakBasis">-</strong></div>
+        <div class="metric-item"><span>Posture Check Basis</span><strong id="ctxCheckBasis">-</strong></div>
+      </div>
+    </section>
+
+    <section id="intervalInfoSection" class="result shell nav-target tab-pane" data-tab-key="schedule">
+      <h2 class="section-title">Today's Schedule Status</h2>
+      <p id="intervalInfoStatus" class="status">Loading today's interval summary...</p>
+      <div class="grid metric-grid">
+        <div class="metric-item"><span>Date</span><strong id="intervalDate">-</strong></div>
+        <div class="metric-item"><span>Shift</span><strong id="intervalShift">-</strong></div>
+        <div class="metric-item"><span>Break Interval</span><strong id="intervalBreak">-</strong></div>
+        <div class="metric-item"><span>Expected Notifications</span><strong id="intervalExpected">0</strong></div>
+        <div class="metric-item"><span>Completed Notifications</span><strong id="intervalCompleted">0</strong></div>
+        <div class="metric-item"><span>Incomplete Notifications</span><strong id="intervalIncomplete">0</strong></div>
+      </div>
+      <h3 class="section-title">Today's Schedule Status</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Slot</th>
+              <th>Planned Time</th>
+              <th>Status</th>
+              <th>Time Left</th>
+            </tr>
+          </thead>
+          <tbody id="intervalScheduleBody"></tbody>
+        </table>
+      </div>
+      <h3 class="section-title">Weekly DB Summary</h3>
+      <div class="grid metric-grid">
+        <div class="metric-item"><span>Weekly Risk</span><strong id="weeklyRiskLevel">-</strong></div>
+        <div class="metric-item"><span>Risk Score</span><strong id="weeklyRiskScore">-</strong></div>
+        <div class="metric-item"><span>Total Logged Minutes</span><strong id="weeklyTotalMinutes">0</strong></div>
+        <div class="metric-item"><span>Most Logged Posture</span><strong id="weeklyTopPosture">-</strong></div>
+        <div class="metric-item"><span>Last Baseline At</span><strong id="lastBaselineAt">-</strong></div>
+        <div class="metric-item"><span>Last Baseline Risk</span><strong id="lastBaselineRisk">-</strong></div>
+      </div>
+    </section>
+
+    <section id="intervalGuidanceSection" class="result shell nav-target tab-pane" data-tab-key="guidance">
+      <h2 class="section-title">Interval Guidance</h2>
+      <div class="grid metric-grid">
+        <div class="metric-item"><span>Latest Work Type</span><strong id="guidanceLatestWork">-</strong></div>
+        <div class="metric-item"><span>Latest Risk</span><strong id="guidanceLatestRisk">-</strong></div>
+        <div class="metric-item"><span>Break Interval</span><strong id="guidanceLatestBreak">-</strong></div>
+        <div class="metric-item"><span>Posture Check</span><strong id="guidanceLatestCheck">-</strong></div>
+        <div class="metric-item"><span>Latest Assessment At</span><strong id="guidanceLatestAt">-</strong></div>
+      </div>
+      <div class="grid metric-grid">
+        <div class="metric-item">
+          <span>What To Do</span>
+          <ul id="intervalDoList"></ul>
+        </div>
+        <div class="metric-item">
+          <span>What Not To Do</span>
+          <ul id="intervalDontList"></ul>
+        </div>
+      </div>
+      <section id="guidanceResultCard" class="result shell hidden">
+        <h2 class="section-title">Assessment Output</h2>
+        <div class="grid metric-grid">
+          <div class="metric-item"><span>Declared Work</span><strong id="gOutDeclaredWork">-</strong></div>
+          <div class="metric-item"><span>Verified Work</span><strong id="gOutVerifiedWork">-</strong></div>
+          <div class="metric-item"><span>Risk Level</span><strong id="gOutRisk">-</strong></div>
+          <div class="metric-item"><span>Risk Score</span><strong id="gOutScore">-</strong></div>
+          <div class="metric-item"><span>Neck Angle</span><strong id="gOutNeckAngle">-</strong></div>
+          <div class="metric-item"><span>Back Angle</span><strong id="gOutBackAngle">-</strong></div>
+          <div class="metric-item"><span>Shoulder Tilt</span><strong id="gOutShoulderTilt">-</strong></div>
+          <div class="metric-item"><span>Wrist Extension</span><strong id="gOutWristExt">-</strong></div>
+          <div class="metric-item"><span>Break Interval</span><strong id="gOutBreakInterval">-</strong></div>
+          <div class="metric-item"><span>Posture Check Interval</span><strong id="gOutCheckInterval">-</strong></div>
+        </div>
+        <p class="todo" id="gOutTodo">-</p>
+        <div class="grid metric-grid">
+          <div class="metric-item"><span>Matched Reference Posture</span><strong id="gOutRefPosture">-</strong></div>
+          <div class="metric-item"><span>Reference Category</span><strong id="gOutRefCategory">-</strong></div>
+          <div class="metric-item"><span>Delta Neck</span><strong id="gOutDeltaNeck">-</strong></div>
+          <div class="metric-item"><span>Delta Back</span><strong id="gOutDeltaBack">-</strong></div>
+          <div class="metric-item"><span>Delta Shoulder</span><strong id="gOutDeltaShoulder">-</strong></div>
+          <div class="metric-item"><span>Delta Wrist</span><strong id="gOutDeltaWrist">-</strong></div>
+        </div>
+        <h3>Common Mistakes</h3>
+        <ul id="gOutMistakes"></ul>
+        <h3>Guidance (Dot-Line / Correct vs Wrong)</h3>
+        <ul id="gOutRecommendations"></ul>
+      </section>
+    </section>
+
+    <section id="baselineTabSection" class="panel shell nav-target tab-pane" data-tab-key="baseline">
+        <h2 class="section-title">Baseline Assessment</h2>
+        <form id="uploadForm" class="upload-form">
+          <label for="fileInput" class="label">Baseline Image</label>
+          <input id="fileInput" name="baseline_image" type="file" accept=".jpg,.jpeg,.png,.bmp,.webp" required>
+          <label for="workTypeInput" class="label">Type Of Work</label>
+          <select id="workTypeInput" name="work_type" required></select>
+          <label for="departmentInput" class="label">Department</label>
+          <select id="departmentInput" name="department">
+            <option value="General">General</option>
+          </select>
+          <label for="historyInput" class="label">Patient / Previous Issue History</label>
+          <input id="historyInput" name="history_text" type="text" placeholder="e.g. neck pain, lower back pain">
+          <label for="hoursInput" class="label">Working Hours Per Day</label>
+          <input id="hoursInput" name="work_hours_per_day" type="text" value="8">
+          <label for="shiftStartInput" class="label">Shift Start Time (HH:MM)</label>
+          <input id="shiftStartInput" name="shift_start_time" type="text" value="02:00" placeholder="02:00">
+          <label for="shiftEndInput" class="label">Shift End Time (HH:MM)</label>
+          <input id="shiftEndInput" name="shift_end_time" type="text" value="10:00" placeholder="10:00">
+          <button id="uploadBtn" type="submit">Generate Plan</button>
+        </form>
+        <p id="statusText" class="status">Waiting for file upload...</p>
+    </section>
+
+    <section id="resultCard" class="result shell hidden nav-target tab-pane" data-tab-key="baseline">
+      <h2 class="section-title">Assessment Output</h2>
+      <div class="grid metric-grid">
+        <div class="metric-item"><span>Declared Work</span><strong id="outDeclaredWork">-</strong></div>
+        <div class="metric-item"><span>Verified Work</span><strong id="outVerifiedWork">-</strong></div>
+        <div class="metric-item"><span>Risk Level</span><strong id="outRisk">-</strong></div>
+        <div class="metric-item"><span>Risk Score</span><strong id="outScore">-</strong></div>
+        <div class="metric-item"><span>Neck Angle</span><strong id="outNeckAngle">-</strong></div>
+        <div class="metric-item"><span>Back Angle</span><strong id="outBackAngle">-</strong></div>
+        <div class="metric-item"><span>Shoulder Tilt</span><strong id="outShoulderTilt">-</strong></div>
+        <div class="metric-item"><span>Wrist Extension</span><strong id="outWristExt">-</strong></div>
+        <div class="metric-item"><span>Break Interval</span><strong id="outBreakInterval">-</strong></div>
+        <div class="metric-item"><span>Posture Check Interval</span><strong id="outCheckInterval">-</strong></div>
+      </div>
+      <p class="todo" id="outTodo">-</p>
+      <div class="grid metric-grid">
+        <div class="metric-item"><span>Matched Reference Posture</span><strong id="outRefPosture">-</strong></div>
+        <div class="metric-item"><span>Reference Category</span><strong id="outRefCategory">-</strong></div>
+        <div class="metric-item"><span>Delta Neck</span><strong id="outDeltaNeck">-</strong></div>
+        <div class="metric-item"><span>Delta Back</span><strong id="outDeltaBack">-</strong></div>
+        <div class="metric-item"><span>Delta Shoulder</span><strong id="outDeltaShoulder">-</strong></div>
+        <div class="metric-item"><span>Delta Wrist</span><strong id="outDeltaWrist">-</strong></div>
+      </div>
+      <h3>Common Mistakes</h3>
+      <ul id="outMistakes"></ul>
+      <h3>Guidance (Dot-Line / Correct vs Wrong)</h3>
+      <ul id="outRecommendations"></ul>
+    </section>
+
+    <section id="postureLogTabSection" class="result shell nav-target tab-pane" data-tab-key="log">
+      <h2 class="section-title">Posture Duration Log</h2>
+      <form id="logForm" class="upload-form">
+        <label for="postureTypeInput" class="label">Posture Type</label>
+        <select id="postureTypeInput" required></select>
+        <label for="durationInput" class="label">Duration (minutes)</label>
+        <input id="durationInput" type="text" value="30">
+        <button type="submit">Save Log</button>
+      </form>
+      <p id="logStatus" class="status">No logs yet.</p>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+
+</html>

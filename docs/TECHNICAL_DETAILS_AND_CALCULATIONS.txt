@@ -1,0 +1,161 @@
+1) SYSTEM OVERVIEW
+- Stack: Flask 3 + SQLite + OpenCV + MediaPipe + NumPy + OpenPyXL.
+- Entry point: app.py -> create_app().
+- App package: posture_app/.
+- Storage: data/app.db.
+- Roles: employee, admin.
+
+2)  IMAGE TRAINING FLOW (REFERENCE PROFILE TRAINING)
+2.1 Script-based training
+- Script: train_dataset_to_db.py
+- Input folder pattern:
+  - dataset/<work_type>/correct/*.jpg|png|...
+  - dataset/<work_type>/incorrect/*.jpg|png|...
+- Steps per work type:
+  - Read all valid images.
+  - Extract 7 angles per image with MediaPipe.
+  - Compute median "correct reference angles".
+  - Compute tolerance values (from spread/std-dev).
+  - Compute median "incorrect profile angles".
+  - Persist profile into work_type_profiles (insert/update).
+  - Persist per-image extraction rows into work_type_image_samples.
+- Output logs:
+  - processed_count / failed_count
+  - DB log count (ok/failed) for correct + incorrect.
+
+2.2 API-based training from admin panel
+- API: POST /api/admin/work-types
+- Form includes work_type, category, department, risk thresholds, break minutes, correct_images, incorrect_images.
+- Behavior:
+  - Saves images under dataset/<work_type>/(correct|incorrect).
+  - Extracts angles from uploaded images.
+  - Fails with 422 if no usable correct image.
+  - Upserts work_type profile and stores per-image measurement rows.
+
+3)  NORMAL PREDICTION FLOW (BASELINE + MONITORING)
+3.1 Baseline prediction from one uploaded image
+- API: POST /api/employee/baseline-assessment
+- Steps:
+  - Validate and store image in uploads/.
+  - Extract posture angles from image.
+  - Verify declared work type against dataset types and image heuristics.
+  - Compare extracted angles with best reference profile.
+  - Compute risk score + risk level + mistakes + guidance + intervals.
+  - Persist into baseline_assessments and user preference/shift tables.
+
+3.1.1 What exactly happens when user sends one image for prediction
+- Request comes with:
+  - baseline_image (jpg/jpeg/png/bmp/webp)
+  - work_type (declared by user)
+  - optional: history_text, department, work_hours_per_day, shift_start_time, shift_end_time
+- Backend checks in order:
+  - user session exists and role is employee
+  - image exists in request
+  - image extension is allowed
+  - declared work_type is not empty
+- File handling:
+  - image is saved to uploads/ with unique stored name
+- ML/geometry extraction:
+  - OpenCV reads image
+  - MediaPipe Pose detects body landmarks
+  - system computes angles: neck, back, shoulder tilt, wrist extension, hip tilt, knee flexion, ankle deviation
+- If pose extraction fails:
+  - API returns HTTP 422
+  - response includes error like "No human pose detected in image."
+  - no baseline_assessments row is written for that request
+- If pose extraction succeeds:
+  - system loads available work types/profile rows
+  - verifies or adjusts work type (declared vs inferred/matched)
+  - compares extracted angles against best profile in work_type_profiles
+  - calculates:
+    - rule_based_risk_score
+    - final risk_score (0-99)
+    - risk_level (LOW/MEDIUM/HIGH)
+    - mistakes + guidance
+    - break_interval_minutes + posture_check_interval_minutes
+- Database writes on success:
+  - baseline_assessments: full prediction result and angle/reference JSON
+  - user_posture_preferences: declared/verified type, intervals, work hours, history
+  - employee_shift_settings: shift timings
+  - users.department: updated when department provided
+- API success response returns:
+  - risk_score, risk_level
+  - posture_angles
+  - mistakes, guidance
+  - intervals
+  - reference_comparison (if matched)
+  - assessment_id and stored image name
+
+3.2 Ongoing posture prediction (session monitoring)
+- APIs:
+  - POST /api/monitoring/start
+  - POST /api/monitoring/sample
+  - POST /api/monitoring/stop
+  - GET /api/monitoring/summary
+- Behavior:
+  - Creates active session.
+  - Accepts repeated posture samples.
+  - Scores each sample and stores risk + issue text.
+  - Creates posture notifications for risky events.
+
+4) ANGLE METRICS ()
+- neck_angle
+- back_angle
+- shoulder_tilt
+- wrist_extension
+- hip_tilt
+- knee_flexion
+- ankle_deviation
+
+5) RISK CALCULATIONS ()
+5.1 Baseline assessment risk
+- Combines:
+  - reference-deviation risk
+  - history/workload factors
+  - previous issue count
+  - mismatch penalty (declared vs verified work type)
+- Risk level mapping:
+  - HIGH >= 75
+  - MEDIUM >= 45
+  - LOW < 45
+
+5.2 Weekly risk from posture logs
+- Function: estimate_risk_from_posture_logs(posture_minutes)
+- Formula:
+  high_minutes = Slouched Sitting + Bent Neck
+  medium_minutes = Uneven Shoulders + Wrist Strain Posture
+  score = min(99, ((high_minutes*1.2 + medium_minutes*0.8) * 100 / total_minutes))
+- Mapping:
+  - HIGH >= 75
+  - MEDIUM >= 45
+  - LOW < 45
+
+6) DATABASE SCHEMA (TABLE LIST)
+- users
+- uploads
+- analysis_results
+- monitoring_sessions
+- posture_samples
+- posture_notifications
+- user_posture_preferences
+- baseline_assessments
+- posture_duration_logs
+- break_notification_logs
+- employee_shift_settings
+- scheduled_notifications
+- work_type_profiles
+- work_type_image_samples
+- department_posture_minutes
+- posture_guidance_rules
+
+7) WHERE TRAINING/INFERENCE RESULTS ARE STORED
+- Training profile data: work_type_profiles
+- Training image-level data: work_type_image_samples
+- Baseline prediction result: baseline_assessments
+- Continuous monitoring predictions: posture_samples
+- User-facing reminders/alerts: break_notification_logs, scheduled_notifications, posture_notifications
+
+8) RUN
+- pip install -r requirements.txt
+- python app.py
+- Open http://127.0.0.1:5000

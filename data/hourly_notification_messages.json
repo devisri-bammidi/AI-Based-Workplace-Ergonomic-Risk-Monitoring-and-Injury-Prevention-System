@@ -1,0 +1,122 @@
+{
+    "00":  [
+               "12:00 AM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "12:00 AM reminder: you are in one position too long, reset posture and breathe.",
+               "12:00 AM alert: if posture duration hits interval, take a short break now."
+           ],
+    "01":  [
+               "1:00 AM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "1:00 AM reminder: you are in one position too long, reset posture and breathe.",
+               "1:00 AM alert: if posture duration hits interval, take a short break now."
+           ],
+    "02":  [
+               "2:00 AM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "2:00 AM reminder: you are in one position too long, reset posture and breathe.",
+               "2:00 AM alert: if posture duration hits interval, take a short break now."
+           ],
+    "03":  [
+               "3:00 AM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "3:00 AM reminder: you are in one position too long, reset posture and breathe.",
+               "3:00 AM alert: if posture duration hits interval, take a short break now."
+           ],
+    "04":  [
+               "4:00 AM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "4:00 AM reminder: you are in one position too long, reset posture and breathe.",
+               "4:00 AM alert: if posture duration hits interval, take a short break now."
+           ],
+    "05":  [
+               "5:00 AM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "5:00 AM reminder: you are in one position too long, reset posture and breathe.",
+               "5:00 AM alert: if posture duration hits interval, take a short break now."
+           ],
+    "06":  [
+               "6:00 AM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "6:00 AM reminder: you are in one position too long, reset posture and breathe.",
+               "6:00 AM alert: if posture duration hits interval, take a short break now."
+           ],
+    "07":  [
+               "7:00 AM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "7:00 AM reminder: you are in one position too long, reset posture and breathe.",
+               "7:00 AM alert: if posture duration hits interval, take a short break now."
+           ],
+    "08":  [
+               "8:00 AM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "8:00 AM reminder: you are in one position too long, reset posture and breathe.",
+               "8:00 AM alert: if posture duration hits interval, take a short break now."
+           ],
+    "09":  [
+               "9:00 AM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "9:00 AM reminder: you are in one position too long, reset posture and breathe.",
+               "9:00 AM alert: if posture duration hits interval, take a short break now."
+           ],
+    "10":  [
+               "10:00 AM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "10:00 AM reminder: you are in one position too long, reset posture and breathe.",
+               "10:00 AM alert: if posture duration hits interval, take a short break now."
+           ],
+    "11":  [
+               "11:00 AM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "11:00 AM reminder: you are in one position too long, reset posture and breathe.",
+               "11:00 AM alert: if posture duration hits interval, take a short break now."
+           ],
+    "12":  [
+               "12:00 PM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "12:00 PM reminder: you are in one position too long, reset posture and breathe.",
+               "12:00 PM alert: if posture duration hits interval, take a short break now."
+           ],
+    "13":  [
+               "1:00 PM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "1:00 PM reminder: you are in one position too long, reset posture and breathe.",
+               "1:00 PM alert: if posture duration hits interval, take a short break now."
+           ],
+    "14":  [
+               "2:00 PM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "2:00 PM reminder: you are in one position too long, reset posture and breathe.",
+               "2:00 PM alert: if posture duration hits interval, take a short break now."
+           ],
+    "15":  [
+               "3:00 PM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "3:00 PM reminder: you are in one position too long, reset posture and breathe.",
+               "3:00 PM alert: if posture duration hits interval, take a short break now."
+           ],
+    "16":  [
+               "4:00 PM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "4:00 PM reminder: you are in one position too long, reset posture and breathe.",
+               "4:00 PM alert: if posture duration hits interval, take a short break now."
+           ],
+    "17":  [
+               "5:00 PM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "5:00 PM reminder: you are in one position too long, reset posture and breathe.",
+               "5:00 PM alert: if posture duration hits interval, take a short break now."
+           ],
+    "18":  [
+               "6:00 PM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "6:00 PM reminder: you are in one position too long, reset posture and breathe.",
+               "6:00 PM alert: if posture duration hits interval, take a short break now."
+           ],
+    "19":  [
+               "7:00 PM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "7:00 PM reminder: you are in one position too long, reset posture and breathe.",
+               "7:00 PM alert: if posture duration hits interval, take a short break now."
+           ],
+    "20":  [
+               "8:00 PM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "8:00 PM reminder: you are in one position too long, reset posture and breathe.",
+               "8:00 PM alert: if posture duration hits interval, take a short break now."
+           ],
+    "21":  [
+               "9:00 PM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "9:00 PM reminder: you are in one position too long, reset posture and breathe.",
+               "9:00 PM alert: if posture duration hits interval, take a short break now."
+           ],
+    "22":  [
+               "10:00 PM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "10:00 PM reminder: you are in one position too long, reset posture and breathe.",
+               "10:00 PM alert: if posture duration hits interval, take a short break now."
+           ],
+    "23":  [
+               "11:00 PM posture check: keep neck, back, shoulders, and wrists aligned.",
+               "11:00 PM reminder: you are in one position too long, reset posture and breathe.",
+               "11:00 PM alert: if posture duration hits interval, take a short break now."
+           ]
+}

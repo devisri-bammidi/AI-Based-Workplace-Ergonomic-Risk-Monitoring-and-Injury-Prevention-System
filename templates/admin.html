@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <main class="page">
+    <nav class="top-nav shell">
+      <a class="brand brand-with-logo" href="{{ url_for('web.admin') }}">
+        <img class="brand-logo" src="{{ url_for('static', filename='images/logo.jfif') }}" alt="Logo">
+        <span>AI Workplace Ergonomic Risk Monitoring</span>
+      </a>
+      <div class="nav-links">
+        {% if current_username %}
+        <span class="nav-user-chip">User: {{ current_username }}</span>
+        {% endif %}
+        <a href="{{ url_for('web.role_login', role='employee') }}">Employee Login</a>
+        <a class="active" href="{{ url_for('web.admin') }}">Admin Dashboard</a>
+        <a href="{{ url_for('web.logout') }}">Logout</a>
+      </div>
+    </nav>
+
+    <section class="hero shell">
+      <p class="badge">Admin</p>
+      <h1>Company Risk Dashboard</h1>
+      <p class="subtitle">Signed in as {{ username }}. Review risk numbers and recent records.</p>
+    </section>
+
+    <nav class="section-nav shell" id="adminSectionNav">
+      <a href="#overviewEmployeesSection" class="section-nav-link" data-tab-key="overview">Overview</a>
+      <a href="#addWorkTypeSection" class="section-nav-link" data-tab-key="worktype">Add New Work Type</a>
+      <a href="#deptMinutesSection" class="section-nav-link" data-tab-key="department">Department-wise Posture Minutes</a>
+      <a href="#deptAnalyticsSection" class="section-nav-link" data-tab-key="analytics">Department Graph Analytics</a>
+      <a href="#weeklyRiskSection" class="section-nav-link" data-tab-key="weeklyrisk">Weekly Risk</a>
+      <a href="#guidanceRulesSection" class="section-nav-link" data-tab-key="guidance">Posture Guidance Rules</a>
+      <a href="#hourlyMessagesSection" class="section-nav-link" data-tab-key="hourly">Bulk Upload Hourly Messages JSON</a>
+    </nav>
+
+    <section class="panel shell">
+      <div class="actions">
+        <button id="enableNotifyBtn" type="button">Enable Browser Notifications</button>
+        <p id="notifyStatus" class="status">Web notifications are off.</p>
+      </div>
+      <div class="grid metric-grid">
+        <div class="metric-item"><span>Total Employees</span><strong id="kpiTotal">0</strong></div>
+        <div class="metric-item"><span>High Risk</span><strong id="kpiHigh">0%</strong></div>
+        <div class="metric-item"><span>Medium Risk</span><strong id="kpiMedium">0%</strong></div>
+        <div class="metric-item"><span>Most Common Posture</span><strong id="kpiTopPosture">N/A</strong></div>
+      </div>
+      <h3 class="section-title">Recent Analysis Records</h3>
+      <div class="table-wrap table-scroll-y">
+        <table>
+          <thead>
+            <tr>
+              <th>Uploaded At</th>
+              <th>Employee</th>
+              <th>Posture</th>
+              <th>Risk</th>
+              <th>Score</th>
+              <th>File</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="overviewEmployeesSection" class="result shell nav-target tab-pane" data-tab-key="overview">
+      <h2 class="section-title">Department Employee Monitoring</h2>
+      <div class="actions">
+        <label for="departmentFilter"><strong>Department</strong></label>
+        <select id="departmentFilter">
+          <option value="">All Departments</option>
+        </select>
+        <label for="employeeSearchInput"><strong>Employee Search</strong></label>
+        <input id="employeeSearchInput" type="text" placeholder="Search by employee name">
+      </div>
+      <div class="table-wrap table-scroll-y">
+        <table>
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Department</th>
+              <th>Verified Work</th>
+              <th>Work Hours/Day</th>
+              <th>Risk</th>
+              <th>Score</th>
+              <th>Break Interval</th>
+              <th>Posture Check</th>
+              <th>Shift</th>
+              <th>Weekly Risk</th>
+              <th>Weekly Logged</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="employeesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="overviewDetailsSection" class="result shell nav-target tab-pane" data-tab-key="overview">
+      <h2 class="section-title">Selected Employee Details</h2>
+      <p id="employeeDetailsStatus" class="status">Select an employee from the table to view details.</p>
+      <div class="actions">
+        <button id="openEditBtn" type="button">Edit Selected Employee</button>
+        {% if angle_preview_enabled %}
+        <button id="openAngleImageBtn" type="button" class="icon-btn" title="Show Extracted Angles Image">🖼</button>
+        {% endif %}
+      </div>
+      <div class="grid metric-grid">
+        <div class="metric-item"><span>Employee</span><strong id="detailUsername">-</strong></div>
+        <div class="metric-item"><span>Department</span><strong id="detailDepartment">-</strong></div>
+        <div class="metric-item"><span>Shift</span><strong id="detailShift">-</strong></div>
+        <div class="metric-item"><span>Last Login</span><strong id="detailLastLogin">-</strong></div>
+        <div class="metric-item"><span>Verified Work</span><strong id="detailVerifiedWork">-</strong></div>
+        <div class="metric-item"><span>Work Hours/Day</span><strong id="detailWorkHours">-</strong></div>
+        <div class="metric-item"><span>Break Interval</span><strong id="detailBreakInterval">-</strong></div>
+      </div>
+      <div id="editEmployeeSection" class="hidden">
+        <h3 class="section-title">Edit Employee</h3>
+        <form id="editEmployeeForm" class="grid metric-grid">
+          <div class="metric-item">
+            <span>Username</span>
+            <input id="editUsername" type="text" readonly>
+          </div>
+          <div class="metric-item">
+            <span>Department</span>
+            <select id="editDepartment">
+              <option value="General">General</option>
+            </select>
+          </div>
+          <div class="metric-item">
+            <span>Declared Work Type</span>
+            <select id="editDeclaredWork">
+              <option value="">Select Work Type</option>
+            </select>
+          </div>
+          <div class="metric-item">
+            <span>Verified Work Type</span>
+            <select id="editVerifiedWork">
+              <option value="">Select Work Type</option>
+            </select>
+          </div>
+          <div class="metric-item">
+            <span>History Text</span>
+            <input id="editHistoryText" type="text" placeholder="e.g. neck pain">
+          </div>
+          <div class="metric-item">
+            <span>Work Hours/Day</span>
+            <input id="editWorkHours" type="number" min="1" max="24" step="0.5" value="8">
+          </div>
+          <div class="metric-item">
+            <span>Break Interval (minutes)</span>
+            <input id="editBreakInterval" type="number" min="1" max="240" step="1" value="30">
+          </div>
+          <div class="metric-item">
+            <span>Posture Check (minutes)</span>
+            <input id="editPostureCheckInterval" type="number" min="1" max="240" step="1" value="20">
+          </div>
+          <div class="metric-item">
+            <span>Shift Start (HH:MM)</span>
+            <input id="editShiftStart" type="time" value="09:00">
+          </div>
+          <div class="metric-item">
+            <span>Shift End (HH:MM)</span>
+            <input id="editShiftEnd" type="time" value="17:00">
+          </div>
+          <button type="submit">Save Employee</button>
+        </form>
+        <p id="editEmployeeStatus" class="status">Use Edit button or edit icon to update employee data.</p>
+      </div>
+
+      {% if angle_preview_enabled %}
+      <div id="angleImageSection" class="hidden">
+        <h3 class="section-title">Extracted Angles Image</h3>
+        <p id="angleImageStatus" class="status">Click the image icon to load extracted angles image.</p>
+        <img id="angleImagePreview" class="admin-angle-image" src="" alt="Extracted posture angles preview">
+      </div>
+      {% endif %}
+
+      <h3 class="section-title">Scheduled Notifications</h3>
+      <div class="table-wrap table-scroll-y">
+        <table>
+          <thead>
+            <tr>
+              <th>Sent At</th>
+              <th>Hour</th>
+              <th>Posture</th>
+              <th>Duration</th>
+              <th>Status</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody id="scheduledLogsBody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">Recent Posture Logs</h3>
+      <div class="table-wrap table-scroll-y">
+        <table>
+          <thead>
+            <tr>
+              <th>Logged At</th>
+              <th>Posture</th>
+              <th>Duration</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody id="recentPostureLogsBody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">Hourly Schedule Preview</h3>
+      <div class="table-wrap table-scroll-y">
+        <table>
+          <thead>
+            <tr>
+              <th>Shift Hour</th>
+              <th>Combined Preview</th>
+            </tr>
+          </thead>
+          <tbody id="scheduledPreviewBody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">Today Schedule Status</h3>
+      <div class="grid metric-grid">
+        <div class="metric-item"><span>Expected</span><strong id="detailScheduleExpected">0</strong></div>
+        <div class="metric-item"><span>Sent</span><strong id="detailScheduleSent">0</strong></div>
+        <div class="metric-item"><span>Pending</span><strong id="detailSchedulePending">0</strong></div>
+        <div class="metric-item"><span>Missed</span><strong id="detailScheduleMissed">0</strong></div>
+        <div class="metric-item"><span>Not Logged</span><strong id="detailScheduleNotLogged">0</strong></div>
+      </div>
+      <div class="table-wrap table-scroll-y">
+        <table>
+          <thead>
+            <tr>
+              <th>Slot</th>
+              <th>Planned Time</th>
+              <th>Status</th>
+              <th>Time Left</th>
+            </tr>
+          </thead>
+          <tbody id="detailScheduleBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="hourlyMessagesSection" class="result shell nav-target tab-pane" data-tab-key="hourly">
+      <h2 class="section-title">Bulk Upload Hourly Messages JSON</h2>
+      <form id="hourlyMessagesUploadForm" class="upload-form">
+        <label for="hourlyMessagesFile" class="label">Hourly Messages JSON File</label>
+        <input id="hourlyMessagesFile" name="hourly_messages_file" type="file" accept=".json" required>
+        <button type="submit">Upload Hourly Messages</button>
+      </form>
+      <p id="hourlyMessagesUploadStatus" class="status">No upload yet.</p>
+    </section>
+
+    <section id="deptMinutesSection" class="result shell nav-target tab-pane" data-tab-key="department">
+      <h2 class="section-title">Department-wise Posture Minutes</h2>
+      <form id="deptMinutesUploadForm" class="upload-form">
+        <label for="deptMinutesFile" class="label">Bulk Excel (department, posture, minutes)</label>
+        <input id="deptMinutesFile" name="minutes_file" type="file" accept=".xlsx,.xlsm,.xltx,.xltm" required>
+        <button type="submit">Upload Department Minutes</button>
+      </form>
+      <p id="deptMinutesUploadStatus" class="status">No department minutes upload yet.</p>
+
+      <div class="actions">
+        <label for="deptMinutesFilter"><strong>Department</strong></label>
+        <select id="deptMinutesFilter">
+          <option value="">All Departments</option>
+        </select>
+        <button id="refreshDeptMinutesBtn" type="button">Refresh</button>
+      </div>
+
+      <div class="table-wrap table-scroll-y">
+        <table>
+          <thead>
+            <tr>
+              <th>Department</th>
+              <th>Posture</th>
+              <th>Minutes</th>
+              <th>Updated At</th>
+              <th>Update Existing Minutes</th>
+            </tr>
+          </thead>
+          <tbody id="deptMinutesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="deptAnalyticsSection" class="result shell nav-target tab-pane" data-tab-key="analytics">
+      <h2 class="section-title">Department And Posture Graph Analytics</h2>
+      <div class="grid metric-grid">
+        <div class="metric-item">
+          <span>Department List</span>
+          <select id="analyticsDepartmentFilter">
+            <option value="">All Departments</option>
+          </select>
+        </div>
+        <div class="metric-item">
+          <span>Posture List</span>
+          <select id="analyticsPostureFilter">
+            <option value="">All Postures</option>
+          </select>
+        </div>
+      </div>
+      <p id="analyticsStatus" class="status">Showing all departments and postures.</p>
+      <div class="grid metric-grid">
+        <div class="metric-item"><span>Total Employees</span><strong id="analyticsTotalMinutes">0</strong></div>
+        <div class="metric-item"><span>Active Branches</span><strong id="analyticsRecordCount">0</strong></div>
+      </div>
+      <div class="grid metric-grid">
+        <div class="metric-item">
+          <span>Department Circle Graph</span>
+          <div id="departmentPieGraph" class="pie-graph"></div>
+          <div id="departmentPieLegend"></div>
+        </div>
+        <div class="metric-item">
+          <span>Posture Circle Graph</span>
+          <div id="posturePieGraph" class="pie-graph"></div>
+          <div id="posturePieLegend"></div>
+        </div>
+        <div class="metric-item">
+          <span>Risk Level Circle Graph</span>
+          <div id="riskPieGraph" class="pie-graph"></div>
+          <div id="riskPieLegend"></div>
+        </div>
+      </div>
+      <div class="metric-item">
+        <span>Department Interval Minutes</span>
+        <div id="intervalBarGraph" class="bar-graph"></div>
+      </div>
+    </section>
+
+    <section id="weeklyRiskSection" class="result shell nav-target tab-pane" data-tab-key="weeklyrisk">
+      <h2 class="section-title">Weekly Risk (Last 7 Days)</h2>
+      <div class="actions">
+        <label for="weeklyRiskDepartmentFilter"><strong>Department</strong></label>
+        <select id="weeklyRiskDepartmentFilter">
+          <option value="">All Departments</option>
+        </select>
+        <button id="refreshWeeklyRiskBtn" type="button">Refresh</button>
+      </div>
+      <p id="weeklyRiskStatus" class="status">Loading weekly risk data...</p>
+
+      <h3 class="section-title">Employee-wise Weekly Risk</h3>
+      <div class="table-wrap table-scroll-y">
+        <table>
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Department</th>
+              <th>Weekly Risk</th>
+              <th>Weekly Logged Minutes</th>
+              <th>Top Posture</th>
+            </tr>
+          </thead>
+          <tbody id="weeklyEmployeeRiskBody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">Department-wise Weekly Risk</h3>
+      <div class="table-wrap table-scroll-y">
+        <table>
+          <thead>
+            <tr>
+              <th>Department</th>
+              <th>Employees</th>
+              <th>Avg Weekly Risk</th>
+              <th>Total Logged Minutes</th>
+              <th>HIGH</th>
+              <th>MEDIUM</th>
+              <th>LOW</th>
+            </tr>
+          </thead>
+          <tbody id="weeklyDeptRiskBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="guidanceRulesSection" class="result shell nav-target tab-pane" data-tab-key="guidance">
+      <h2 class="section-title">Posture Guidance Rules</h2>
+      <form id="guidanceRuleForm" class="upload-form">
+        <label for="guidancePostureType" class="label">Posture Type</label>
+        <select id="guidancePostureType" name="posture_type">
+          <option value="">Any Posture</option>
+        </select>
+
+        <label for="guidanceRiskLevel" class="label">Risk Level</label>
+        <select id="guidanceRiskLevel" name="risk_level">
+          <option value="">Any Risk</option>
+          <option value="LOW">LOW</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="HIGH">HIGH</option>
+        </select>
+
+        <label for="guidancePainKeyword" class="label">Pain/History Keyword</label>
+        <select id="guidancePainKeyword" name="pain_keyword">
+          <option value="">Any Pain Area</option>
+        </select>
+
+        <label for="guidancePriority" class="label">Priority (Lower = Higher Priority)</label>
+        <input id="guidancePriority" name="priority" type="text" value="100">
+
+        <label for="guidanceDoText" class="label">What To Do Guideline</label>
+        <textarea id="guidanceDoText" name="do_text" rows="3" placeholder="Enter do guideline..." required></textarea>
+
+        <label for="guidanceDontText" class="label">What Not To Do Guideline</label>
+        <textarea id="guidanceDontText" name="dont_text" rows="3" placeholder="Enter don't guideline..." required></textarea>
+
+        <button type="submit">Add Guidance Rule</button>
+      </form>
+      <p id="guidanceRuleStatus" class="status">Load options and add guidelines by posture/risk/pain.</p>
+
+      <div class="actions">
+        <label for="guidanceFilterPosture"><strong>Filter Posture</strong></label>
+        <select id="guidanceFilterPosture">
+          <option value="">All Postures</option>
+        </select>
+        <label for="guidanceFilterRisk"><strong>Filter Risk</strong></label>
+        <select id="guidanceFilterRisk">
+          <option value="">All Risks</option>
+          <option value="LOW">LOW</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="HIGH">HIGH</option>
+        </select>
+        <label for="guidanceFilterPain"><strong>Filter Pain</strong></label>
+        <select id="guidanceFilterPain">
+          <option value="">All Pain Areas</option>
+        </select>
+        <button id="refreshGuidanceRulesBtn" type="button">Refresh Rules</button>
+      </div>
+
+      <div class="table-wrap table-scroll-y">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Posture</th>
+              <th>Risk</th>
+              <th>Pain</th>
+              <th>Priority</th>
+              <th>Do</th>
+              <th>Don't</th>
+            </tr>
+          </thead>
+          <tbody id="guidanceRulesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="addWorkTypeSection" class="result shell nav-target tab-pane" data-tab-key="worktype">
+      <h2 class="section-title">Add New Work Type</h2>
+      <form id="workTypeForm" class="upload-form">
+        <label for="newWorkType" class="label">Work Type Name</label>
+        <input id="newWorkType" name="work_type" type="text" placeholder="e.g. Lab Microscope Work" required>
+
+        <label for="newCategory" class="label">Category</label>
+        <select id="newCategory" name="category">
+          <option value="Sitting">Sitting</option>
+          <option value="Standing">Standing</option>
+          <option value="Bending">Bending</option>
+          <option value="Squat">Squat</option>
+          <option value="Kneeling">Kneeling</option>
+          <option value="Reaching">Reaching</option>
+          <option value="General">General</option>
+        </select>
+        <label for="newDepartment" class="label">Department</label>
+        <input id="newDepartment" name="department" type="text" placeholder="e.g. Engineering">
+
+        <label for="riskLow" class="label">Risk Low Score</label>
+        <input id="riskLow" name="risk_low_score" type="text" value="30">
+        <label for="riskMedium" class="label">Risk Medium Score</label>
+        <input id="riskMedium" name="risk_medium_score" type="text" value="65">
+        <label for="riskHigh" class="label">Risk High Score</label>
+        <input id="riskHigh" name="risk_high_score" type="text" value="92">
+        <label for="breakMins" class="label">Recommended Break Minutes</label>
+        <input id="breakMins" name="recommended_break_minutes" type="text" value="30">
+
+        <label for="correctImages" class="label">Correct Posture Images</label>
+        <input id="correctImages" name="correct_images" type="file" accept=".jpg,.jpeg,.png,.bmp,.webp" multiple required>
+        <label for="incorrectImages" class="label">Incorrect Posture Images (Optional)</label>
+        <input id="incorrectImages" name="incorrect_images" type="file" accept=".jpg,.jpeg,.png,.bmp,.webp" multiple>
+
+        <button type="submit">Calculate And Save Work Type</button>
+      </form>
+      <p id="workTypeStatus" class="status">No work type update yet.</p>
+      <div class="grid metric-grid">
+        <div class="metric-item"><span>Saved Work Type</span><strong id="outWtName">-</strong></div>
+        <div class="metric-item"><span>Category</span><strong id="outWtCategory">-</strong></div>
+        <div class="metric-item"><span>Ref Neck</span><strong id="outWtNeck">-</strong></div>
+        <div class="metric-item"><span>Ref Back</span><strong id="outWtBack">-</strong></div>
+        <div class="metric-item"><span>Ref Shoulder</span><strong id="outWtShoulder">-</strong></div>
+        <div class="metric-item"><span>Ref Wrist</span><strong id="outWtWrist">-</strong></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+
+</html>

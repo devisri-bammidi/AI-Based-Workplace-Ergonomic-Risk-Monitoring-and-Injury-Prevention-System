@@ -1,0 +1,52 @@
+posture_name,category,ref_neck_angle_deg,ref_back_angle_deg,ref_shoulder_tilt_deg,ref_wrist_extension_deg,tol_neck_deg,tol_back_deg,tol_shoulder_deg,tol_wrist_deg,risk_low_score,risk_medium_score,risk_high_score,recommended_break_minutes
+Slouched Sitting,Sitting,10,8,3,15,6,6,4,10,35,70,95,30
+Forward Head Sitting,Sitting,10,8,3,15,6,6,4,10,30,65,92,30
+Cross-Leg Long Sitting,Sitting,10,8,3,15,6,6,4,10,25,55,85,30
+Leaning One-Side Sitting,Sitting,10,8,3,15,6,6,4,10,30,60,90,30
+Edge Sitting,Sitting,10,8,3,15,6,6,4,10,40,75,98,30
+One-Leg Weight Standing,Standing,8,6,2,12,5,5,4,10,30,65,90,35
+Forward Head Standing,Standing,8,6,2,12,5,5,4,10,35,70,95,35
+Locked Knee Standing,Standing,8,6,2,12,5,5,4,10,40,75,97,35
+Slouched Standing,Standing,8,6,2,12,5,5,4,10,30,65,90,35
+High Heel Standing,Standing,8,6,2,12,5,5,4,10,45,80,98,35
+Waist-Only Bending,Bending,28,35,6,20,10,12,5,12,50,80,99,20
+Sudden Bending,Bending,28,35,6,20,10,12,5,12,60,85,100,20
+Twisted Bending,Bending,28,35,6,20,10,12,5,12,55,82,98,20
+Bending With Load Far,Bending,28,35,6,20,10,12,5,12,65,88,100,20
+Repeated Bending,Bending,28,35,6,20,10,12,5,12,45,75,97,20
+Deep Squat Long Time,Squat,18,25,5,18,8,10,5,12,45,80,98,25
+Uneven Squat,Squat,18,25,5,18,8,10,5,12,40,70,95,25
+Rounded Back Squat,Squat,18,25,5,18,8,10,5,12,50,85,99,25
+Squat While Twisting,Squat,18,25,5,18,8,10,5,12,60,90,100,25
+Heel-Raised Squat,Squat,18,25,5,18,8,10,5,12,45,75,95,25
+Long-Time Kneeling,Kneeling,16,20,4,16,8,10,5,12,40,90,95,25
+Kneeling on Hard Surface,Kneeling,16,20,4,16,8,10,5,12,50,80,98,25
+Leaning Forward While Kneeling,Kneeling,16,20,4,16,8,10,5,12,45,75,96,25
+One-Knee Overload Kneeling,Kneeling,16,20,4,16,8,10,5,12,55,85,99,25
+Twisted Kneeling,Kneeling,16,20,4,16,8,10,5,12,60,88,100,25
+Overstretch Reaching,Reaching,20,18,12,22,8,9,8,14,60,90,100,20
+Tiptoe Reaching Long Time,Reaching,20,18,12,22,8,9,8,14,55,85,98,20
+Back Bending While Reaching,Bending,28,35,6,20,10,12,5,12,60,88,100,20
+One-Side Overreaching,Reaching,20,18,12,22,8,9,8,14,50,80,97,20
+Heavy Load Overhead,Reaching,20,18,12,22,8,9,8,14,70,95,100,20
+Sudden Spine Twisting,General,12,10,4,16,6,6,4,10,55,85,100,30
+Twisting While Lifting,General,12,10,4,16,6,6,4,10,65,90,100,30
+Repeated Twisting Movements,General,12,10,4,16,6,6,4,10,45,75,95,30
+Extreme Neck Twisting,General,12,10,4,16,6,6,4,10,40,70,92,30
+Twisting With Bent Back,General,12,10,4,16,6,6,4,10,70,95,100,30
+Head-Down Walking,General,12,10,4,16,6,6,4,10,35,70,92,30
+Slouched Walking,General,12,10,4,16,6,6,4,10,30,65,90,30
+Carrying Heavy Load One Side,General,12,10,4,16,6,6,4,10,45,80,98,30
+Fast Uneven Walking,General,12,10,4,16,6,6,4,10,35,65,90,30
+Dragging Feet Walking,General,12,10,4,16,6,6,4,10,25,55,85,30
+Overreaching While Climbing,Reaching,20,18,12,22,8,9,8,14,55,85,100,20
+Carrying Heavy Load While Climbing,General,12,10,4,16,6,6,4,10,70,95,100,30
+Twisted Climbing,General,12,10,4,16,6,6,4,10,60,90,100,30
+Improper Foot Placement,General,12,10,4,16,6,6,4,10,50,80,97,30
+Bent Back Climbing,General,12,10,4,16,6,6,4,10,60,88,100,30
+Stomach Sleeping,General,12,10,4,16,6,6,4,10,40,75,95,30
+Sleeping Without Pillow,General,12,10,4,16,6,6,4,10,35,65,90,30
+Sleeping With Very High Pillow,General,12,10,4,16,6,6,4,10,35,70,92,30
+Curled Spine Sleeping,General,12,10,4,16,6,6,4,10,30,60,85,30
+Sleeping on Uneven Mattress,General,12,10,4,16,6,6,4,10,40,70,95,30
+LAb,Sitting,24.29,13.44,5.84,32.92,6,6,4,10,30,65,92,30

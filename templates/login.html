@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - AI Posture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <main class="page">
+    <section class="hero shell">
+      <div class="hero-headline-row">
+        <img class="hero-logo" src="{{ url_for('static', filename='images/logo.jfif') }}" alt="Logo">
+        <div class="hero-headline-copy">
+          <p class="badge">RC College</p>
+          <h1>AI Workplace Ergonomic Risk Monitoring</h1>
+          <p class="subtitle">Choose your login type to continue.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-grid">
+      <article class="auth-card shell">
+        <a class="auth-image-link" href="{{ url_for('web.role_login', role='employee') }}">
+          <img class="auth-role-image" src="{{ url_for('static', filename='images/employee-login.jfif') }}" alt="Employee Login">
+        </a>
+        <h2 class="section-title">Employee Login</h2>
+        <p class="subtitle">Click image to continue as employee.</p>
+        <p class="login-hint">New user? <a href="{{ url_for('web.role_register', role='employee') }}">Register Employee</a></p>
+      </article>
+
+      <article class="auth-card shell">
+        <a class="auth-image-link" href="{{ url_for('web.role_login', role='admin') }}">
+          <img class="auth-role-image" src="{{ url_for('static', filename='images/admin-login.jfif') }}" alt="Admin Login">
+        </a>
+        <h2 class="section-title">Admin Login</h2>
+        <p class="subtitle">Click image to continue as admin.</p>
+        <p class="login-hint">Need admin account? <a href="{{ url_for('web.role_register', role='admin') }}">Register Admin</a></p>
+      </article>
+    </section>
+  </main>
+</body>
+
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ role|capitalize }} Register - AI Posture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <main class="page">
+    <nav class="top-nav shell">
+      <a class="brand brand-with-logo" href="{{ url_for('web.login') }}">
+        <img class="brand-logo" src="{{ url_for('static', filename='images/logo.jfif') }}" alt="Logo">
+        <span>AI Workplace Ergonomic Risk Monitoring</span>
+      </a>
+      <div class="nav-links">
+        {% if current_username %}
+        <span class="nav-user-chip">User: {{ current_username }}</span>
+        {% endif %}
+        <a href="{{ url_for('web.role_login', role=role) }}">Back To Login</a>
+      </div>
+    </nav>
+
+    <section class="auth-form shell">
+      <p class="badge">{{ role|capitalize }} Registration Portal</p>
+      <h1>{{ role|capitalize }} Registration</h1>
+      <p class="subtitle">Create account and use it for login.</p>
+
+      {% if error %}
+      <p class="error-text">{{ error }}</p>
+      {% endif %}
+      {% if message %}
+      <p class="status">{{ message }}</p>
+      {% endif %}
+
+      <form method="post" class="upload-form">
+        <label class="label" for="username">Username</label>
+        <input id="username" name="username" type="text" required>
+
+        <label class="label" for="password">Password</label>
+        <input id="password" name="password" type="password" required>
+
+        <label class="label" for="confirm_password">Confirm Password</label>
+        <input id="confirm_password" name="confirm_password" type="password" required>
+
+        {% if role == "employee" %}
+        <label class="label" for="department">Department</label>
+        <select id="department" name="department">
+          {% for dept in department_options %}
+          <option value="{{ dept }}">{{ dept }}</option>
+          {% endfor %}
+        </select>
+        {% endif %}
+
+        <button type="submit">Register</button>
+      </form>
+    </section>
+  </main>
+</body>
+
+</html>
